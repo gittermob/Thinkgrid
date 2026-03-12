@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import axios from "axios";
 import './Auth.css';
 
 const Register = ({ onRegister, onSwitch }) => {
@@ -6,10 +7,26 @@ const Register = ({ onRegister, onSwitch }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        onRegister({ name, email });
-    };
+   const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+        const response = await axios.post("/api/auth/register", {
+            name,
+            email,
+            password
+        });
+
+        console.log("User registered:", response.data);
+
+        // notify parent component
+        onRegister(response.data);
+
+    } catch (error) {
+        console.error("Registration error:", error.response?.data || error.message);
+        alert("Registration failed");
+    }
+};
 
     return (
         <div className="auth-page">
